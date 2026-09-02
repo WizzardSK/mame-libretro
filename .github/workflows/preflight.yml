@@ -1,0 +1,25 @@
+name: preflight
+on: [push, workflow_dispatch]
+jobs:
+  android-x86:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build mamearcade for Android x86
+        run: |
+          export ANDROID_NDK_ROOT="$ANDROID_NDK_LATEST_HOME"
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          export ANDROID_NDK_LLVM="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64"
+          export ANDROID_NDK_CLANG="$ANDROID_NDK_LLVM"
+          export ANDROID_NDK_X86="$ANDROID_NDK_LLVM"
+          df -h / | tail -1
+          make -f Makefile.libretro platform=android-x86 TARGET=mame SUBTARGET=arcade REGENIE=0 -j$(nproc) > build.log 2>&1 || {
+            echo "=== FAILED ==="
+            grep -nE "error:|Error [0-9]|No such file" build.log | head -40
+            echo "--- tail ---"
+            grep -vE "^(g\+\+|gcc|ar |clang|Compiling|Archiving|Linking)" build.log | tail -25
+            exit 1
+          }
+          tail -3 build.log
+          ls -la *_libretro_android.so
+          file *_libretro_android.so
