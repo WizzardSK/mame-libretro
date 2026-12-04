@@ -303,6 +303,27 @@ ifneq (,$(or $(findstring webos,$(CROSS_COMPILE)),$(findstring starfish,$(CROSS_
     BUILDFLAGS += OPTIMIZE=s
 endif
 
+# Nintendo Switch 2 (libounce): a shared object, made into an NRO by elf2nro.
+# Built like Linux with devkitA64's newlib GCC; libounce has no libdl, librt or
+# libutil, so empty ones (libounce/stubs) stand in for genie's -ldl -lrt -lutil.
+# switch2vars.sh with OUNCE_SHARED=1 (the buildbot) has the shared specs in
+# LDFLAGS, which the generated makefiles append.
+ifeq ($(platform),libounce)
+	LIBRETRO_CPU :=
+	FORCE_DRC_C_BACKEND := 1
+	PTR64 := 1
+	include $(DEVKITPRO)/libounce/switch2_cpu.mk
+	TOOLCHAIN_PREFIX = $(DEVKITPRO)/devkitA64/bin/aarch64-none-elf-
+	PLATFLAGS += NOASM=1 ARCHITECTURE= USE_QTDEBUG=0 PLATFORM=arm64 TARGETOS=linux
+	PLATFLAGS += OVERRIDE_CC=$(TOOLCHAIN_PREFIX)gcc OVERRIDE_CXX=$(TOOLCHAIN_PREFIX)g++
+	PLATFLAGS += OVERRIDE_LD=$(TOOLCHAIN_PREFIX)ld OVERRIDE_AR=$(TOOLCHAIN_PREFIX)ar
+	PLATFLAGS += CROSS_BUILD=1 DONT_USE_NETWORK=1 NO_OPENGL=1 NO_X11=1 NO_USE_XINPUT=1 NO_USE_PULSEAUDIO=1 NO_USE_PIPEWIRE=1
+	ARCHOPTS := $(SWITCH2_CPU) -mtp=soft -ftls-model=initial-exec -D__SWITCH__ -D__SWITCH2__ -I$(DEVKITPRO)/libounce/include -I$(DEVKITPRO)/portlibs/switch2/include
+	SWITCH2_SPECS := $(if $(findstring switch_shared.specs,$(LDFLAGS)),,-specs=$(DEVKITPRO)/libounce/switch_shared.specs)
+	BUILDFLAGS += LDOPTS="$(SWITCH2_SPECS) -L$(CURDIR)/libounce/stubs -Wl,-Bsymbolic"
+	BUILDFLAGS += OPTIMIZE=2
+endif
+
 ifneq ($(LIBRETRO_CPU),)
 	PLATFLAGS += LIBRETRO_CPU=$(LIBRETRO_CPU)
 endif
@@ -346,6 +367,10 @@ MAKEFILE :=
 all: build
 
 build:
+ifeq ($(platform),libounce)
+	mkdir -p libounce/stubs
+	for l in dl rt util pthread; do $(TOOLCHAIN_PREFIX)ar rcs libounce/stubs/lib$$l.a; done
+endif
 	$(MAKE) $(BUILDFLAGS) $(PLATFLAGS) $(TARGETFLAGS)
 
 vs2019:
