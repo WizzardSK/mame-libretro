@@ -47,3 +47,31 @@ jobs:
         with:
           name: mame_libretro_libounce
           path: mame_libretro_libounce.nro
+
+  libnx:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Build
+        run: |
+          SUB="${{ github.event.inputs.subtarget }}"; [ "${{ github.event_name }}" = push ] && SUB=tiny
+          docker run --rm --user root -e SUB="$SUB" -v "$PWD":/src -w /src reallibretroretroarch/libretro-build-libnx-devkitpro bash -c '
+            git config --global --add safe.directory "*"
+            make -f Makefile.libretro platform=libnx ${SUB:+SUBTARGET=$SUB} -j$(nproc) -k > make.log 2>&1; rc=$?
+            tail -5 make.log | cut -c1-300
+            grep -E "error:|Error [0-9]" make.log | sed "s|/src/||" | sort | uniq -c | sort -rn | cut -c1-260 | head -120
+            [ $rc = 0 ] || exit $rc
+            ls -la mame_libretro_libnx.a
+            echo "retro_* defined:"; $DEVKITPRO/devkitA64/bin/aarch64-none-elf-nm --defined-only mame_libretro_libnx.a 2>/dev/null | grep -c " T retro_"'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-libnx
+          path: make.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mame_libretro_libnx
+          path: mame_libretro_libnx.a
