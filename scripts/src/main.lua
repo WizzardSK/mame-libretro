@@ -165,7 +165,12 @@ else
 end
 	-- BEGIN libretro overrides to MAME's GENie build
 	configuration { "libretro*" }
-		kind "SharedLib"	
+		if _OPTIONS["LIBRETRO_STATIC"]=="1" then
+			-- only this project's objects: Makefile.libretro adds the other libraries
+			kind "StaticLib"
+		else
+			kind "SharedLib"
+		end
 		targetsuffix "_libretro"
 		if _OPTIONS["targetos"]=="android" then
 			targetsuffix "_libretro_android"
