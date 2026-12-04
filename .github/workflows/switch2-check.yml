@@ -25,7 +25,7 @@ jobs:
             git config --global --add safe.directory "*"
             export OUNCE_SHARED=1
             source $DEVKITPRO/switch2vars.sh
-            echo "== limits.h probe"; printf '#include <limits.h>\n#ifndef LLONG_MAX\n#warning NO_LLONG_MAX\n#endif\n' | $DEVKITPRO/devkitA64/bin/aarch64-none-elf-g++ $CPPFLAGS -isystem $DEVKITPRO/libounce/include -I$DEVKITPRO/portlibs/switch/include -D__SWITCH__ -D__SWITCH2__ -std=c++20 -x c++ -H -fsyntax-only - 2>&1 | head -20
+            echo "== limits.h probe"; printf "#include <limits.h>\n#ifndef LLONG_MAX\n#warning NO_LLONG_MAX\n#endif\n" | $DEVKITPRO/devkitA64/bin/aarch64-none-elf-g++ $CPPFLAGS -isystem $DEVKITPRO/libounce/include -I$DEVKITPRO/portlibs/switch/include -D__SWITCH__ -D__SWITCH2__ -std=c++20 -x c++ -H -fsyntax-only - 2>&1 | head -20
             make -f Makefile.libretro platform=libounce ${SUB:+SUBTARGET=$SUB} -j$(nproc) -k > make.log 2>&1; rc=$?
             tail -5 make.log | cut -c1-300
             grep -E "^Error:|error:|Error [0-9]" make.log | sed "s|/src/||" | sort | uniq -c | sort -rn | cut -c1-260 | head -120
@@ -61,7 +61,7 @@ jobs:
           SUB="${{ github.event.inputs.subtarget }}"; [ "${{ github.event_name }}" = push ] && SUB=tiny
           docker run --rm --user root -e SUB="$SUB" -v "$PWD":/src -w /src reallibretroretroarch/libretro-build-libnx-devkitpro:v4-10-0 bash -c '
             git config --global --add safe.directory "*"
-            echo "== limits.h probe"; printf '#include <limits.h>\n#ifndef LLONG_MAX\n#warning NO_LLONG_MAX\n#endif\n' | $DEVKITPRO/devkitA64/bin/aarch64-none-elf-g++ -I$DEVKITPRO/libnx/include -I$DEVKITPRO/portlibs/switch/include -D__SWITCH__ -std=c++20 -x c++ -H -fsyntax-only - 2>&1 | head -20
+            echo "== limits.h probe"; printf "#include <limits.h>\n#ifndef LLONG_MAX\n#warning NO_LLONG_MAX\n#endif\n" | $DEVKITPRO/devkitA64/bin/aarch64-none-elf-g++ -I$DEVKITPRO/libnx/include -I$DEVKITPRO/portlibs/switch/include -D__SWITCH__ -std=c++20 -x c++ -H -fsyntax-only - 2>&1 | head -20
             make -f Makefile.libretro platform=libnx ${SUB:+SUBTARGET=$SUB} -j$(nproc) -k > make.log 2>&1; rc=$?
             tail -5 make.log | cut -c1-300
             grep -E "^Error:|error:|Error [0-9]" make.log | sed "s|/src/||" | sort | uniq -c | sort -rn | cut -c1-260 | head -120
