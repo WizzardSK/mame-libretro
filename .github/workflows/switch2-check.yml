@@ -1,0 +1,49 @@
+# Builds the Switch 2 (libounce) core in the buildbot's public image.
+name: switch 2
+
+on:
+  workflow_dispatch:
+    inputs:
+      subtarget:
+        description: SUBTARGET (empty = all of MAME)
+        default: tiny
+  push:
+    branches: [ci-switch2]
+
+jobs:
+  libounce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Build
+        run: |
+          SUB="${{ github.event.inputs.subtarget }}"; [ "${{ github.event_name }}" = push ] && SUB=tiny
+          docker run --rm --user root -e SUB="$SUB" -v "$PWD":/src -w /src reallibretroretroarch/libretro-build-libounce-devkitpro bash -c '
+            git config --global --add safe.directory "*"
+            export OUNCE_SHARED=1
+            source $DEVKITPRO/switch2vars.sh
+            make -f Makefile.libretro platform=libounce ${SUB:+SUBTARGET=$SUB} -j$(nproc) -k > make.log 2>&1; rc=$?
+            tail -5 make.log | cut -c1-300
+            grep -E "error:|Error [0-9]" make.log | sed "s|/src/||" | sort | uniq -c | sort -rn | cut -c1-260 | head -120
+            grep -E "undefined reference|cannot find -l" make.log | sed "s/.*undefined reference to //" | sort | uniq -c | sort -rn | head -60
+            [ $rc = 0 ] || exit $rc
+            T=$DEVKITPRO/devkitA64/bin/aarch64-none-elf; E=$(ls mame*_libretro*.so | head -1); ls -la $E
+            cp $E mame_libretro_libounce.elf; E=mame_libretro_libounce.elf
+            $T-readelf -dW $E | grep -E "NEEDED|SONAME"
+            echo "retro_* exported:"; $T-nm -D --defined-only $E | grep -c " T retro_"
+            for l in $(find $DEVKITPRO/libounce $DEVKITPRO/portlibs/switch2 -name "libounce.so*" -o -name "libstdc++.so*"); do $T-nm -D --defined-only $l 2>/dev/null; done | sed "s/.* //;s/@.*//" | sort -u > have.txt
+            echo "MISSING-BEGIN"; $T-nm -D --undefined-only $E | grep " U " | sed "s/.* //;s/@.*//" | sort -u | comm -23 - have.txt | tee missing.txt; echo "MISSING-END"
+            $DEVKITPRO/tools/bin/elf2nro $E mame_libretro_libounce.nro && ls -la *.nro
+            [ ! -s missing.txt ]'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs
+          path: make.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mame_libretro_libounce
+          path: mame_libretro_libounce.nro
