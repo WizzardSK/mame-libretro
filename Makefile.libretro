@@ -383,6 +383,11 @@ MAKEFILE :=
 all: build
 
 build:
+ifneq ($(filter libounce libnx,$(platform)),)
+	# GENie, a tool of the host, first: the console's ARCHOPTS and the
+	# toolchain's flags are not for it
+	env -u ARCHOPTS -u CFLAGS -u CXXFLAGS -u CPPFLAGS -u LDFLAGS -u LIBS $(MAKE) -f makefile 3rdparty/genie/bin/linux/genie
+endif
 ifeq ($(platform),libounce)
 	mkdir -p libounce/stubs
 	for l in dl rt util pthread; do $(TOOLCHAIN_PREFIX)ar rcs libounce/stubs/lib$$l.a; done
