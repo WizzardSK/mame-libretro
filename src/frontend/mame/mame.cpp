@@ -311,6 +311,13 @@ void mame_machine_manager::start_luaengine()
 //  execute - run the core emulation
 //-------------------------------------------------
 
+#ifdef __SWITCH2__
+// where the Switch 2 core stops while starting a machine
+#define SWITCH2_STEP(x) osd_printf_info("switch2 step: %s\n", x)
+#else
+#define SWITCH2_STEP(x) do { } while (0)
+#endif
+
 int mame_machine_manager::execute()
 {
 #if !defined(__LIBRETRO__)
@@ -349,6 +356,7 @@ int mame_machine_manager::execute()
 
 		// otherwise, perform validity checks before anything else
 		bool is_empty = (system == &GAME_NAME(___empty));
+		SWITCH2_STEP("validity_checker");
 		if (!is_empty)
 		{
 			validity_checker valid(m_options, true);
@@ -357,12 +365,15 @@ int mame_machine_manager::execute()
 		}
 
 #if defined(__LIBRETRO__)
+		SWITCH2_STEP("machine_config");
 		retro_global_config = new machine_config(*system, m_options);
+		SWITCH2_STEP("running_machine");
 
 		retro_global_machine = new running_machine(*retro_global_config, *this);
 
 		set_machine(&(*retro_global_machine));
 
+		SWITCH2_STEP("machine run");
 		error = retro_global_machine->run(is_empty);
 		m_firstrun = false;
 

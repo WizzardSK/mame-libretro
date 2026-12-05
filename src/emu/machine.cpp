@@ -329,6 +329,13 @@ void running_machine::start()
 }
 
 
+#ifdef __SWITCH2__
+// where the Switch 2 core stops while starting a machine
+#define SWITCH2_STEP(x) osd_printf_info("switch2 step: %s\n", x)
+#else
+#define SWITCH2_STEP(x) do { } while (0)
+#endif
+
 //-------------------------------------------------
 //  run - execute the machine
 //-------------------------------------------------
@@ -366,6 +373,7 @@ int running_machine::run(bool quiet)
 		}
 
 		// then finish setting up our local machine
+		SWITCH2_STEP("machine start");
 		start();
 
 		// disallow save state registrations starting here
@@ -373,9 +381,11 @@ int running_machine::run(bool quiet)
 
 		// load the configuration settings
 		manager().before_load_settings(*this);
+		SWITCH2_STEP("load_settings");
 		m_configuration->load_settings();
 
 		// load the NVRAM
+		SWITCH2_STEP("nvram_load");
 		nvram_load();
 
 		// set the time on RTCs (this may overwrite parts of NVRAM)
@@ -389,10 +399,13 @@ int running_machine::run(bool quiet)
 
 		// initialize ui lists
 		// display the startup screens
+		SWITCH2_STEP("ui_initialize");
 		manager().ui_initialize(*this);
 
 		// perform a soft reset -- this takes us to the running phase
+		SWITCH2_STEP("soft_reset");
 		soft_reset();
+		SWITCH2_STEP("running");
 
 		// handle initial load
 		if (m_saveload_schedule != saveload_schedule::NONE)

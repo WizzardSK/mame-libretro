@@ -221,6 +221,13 @@ cli_frontend::cli_frontend(emu_options &options, osd_interface &osd)
 }
 
 
+#ifdef __SWITCH2__
+// where the Switch 2 core stops while starting a machine
+#define SWITCH2_STEP(x) osd_printf_info("switch2 step: %s\n", x)
+#else
+#define SWITCH2_STEP(x) do { } while (0)
+#endif
+
 //-------------------------------------------------
 //  ~cli_frontend - destructor
 //-------------------------------------------------
@@ -235,11 +242,13 @@ void cli_frontend::start_execution(mame_machine_manager *manager, const std::vec
 
 	// because softlist evaluation relies on hashpath being populated, we are going to go through
 	// a special step to force it to be evaluated
+	SWITCH2_STEP("populate_hashpath");
 	mame_options::populate_hashpath_from_args_and_inis(m_options, args);
 
 	// parse the command line, adding any system-specific options
 	try
 	{
+		SWITCH2_STEP("parse_command_line");
 		m_options.parse_command_line(args, OPTION_PRIORITY_CMDLINE);
 	}
 	catch (options_warning_exception &ex)
@@ -255,6 +264,7 @@ void cli_frontend::start_execution(mame_machine_manager *manager, const std::vec
 		// otherwise, error on the options
 		throw emu_fatalerror(EMU_ERR_INVALID_CONFIG, "%s", ex.message());
 	}
+	SWITCH2_STEP("parsed");
 	m_osd.set_verbose(m_options.verbose());
 
 	// determine the base name of the EXE
@@ -279,21 +289,26 @@ void cli_frontend::start_execution(mame_machine_manager *manager, const std::vec
 	}
 
 	// otherwise, check for a valid system
+	SWITCH2_STEP("load_translation");
 	load_translation(m_options);
 
+	SWITCH2_STEP("start_http_server");
 	manager->start_http_server();
 
+	SWITCH2_STEP("start_luaengine");
 	manager->start_luaengine();
 
 	if (option_errors.tellp() > 0)
 		osd_printf_error("Error in command line:\n%s\n", strtrimspace(option_errors.str()));
 
 	// if we can't find it, give an appropriate error
+	SWITCH2_STEP("find_system");
 	const game_driver *system = mame_options::system(m_options);
 	if (system == nullptr && *(m_options.system_name()) != 0)
 		throw emu_fatalerror(EMU_ERR_NO_SUCH_SYSTEM, "Unknown system '%s'", m_options.system_name());
 
 	// otherwise just run the game
+	SWITCH2_STEP("manager_execute");
 	m_result = manager->execute();
 }
 
@@ -324,6 +339,7 @@ int cli_frontend::execute(std::vector<std::string> &args)
 	// handle exceptions of various types
 	catch (emu_fatalerror &fatal)
 	{
+		SWITCH2_STEP("caught emu_fatalerror");
 		osd_printf_error("%s\n", strtrimspace(fatal.what()));
 		m_result = (fatal.exitcode() != 0) ? fatal.exitcode() : EMU_ERR_FATALERROR;
 
