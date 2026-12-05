@@ -2,6 +2,7 @@ name: CI (libretro - Windows MingW)
 
 on:
   push:
+    branches-ignore: [ci-switch2, ci-libounce]
   pull_request:
 
 jobs:
