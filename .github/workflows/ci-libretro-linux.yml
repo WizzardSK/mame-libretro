@@ -2,6 +2,7 @@ name: CI (Libretro - Linux x86_64)
 
 on:
   push:
+    branches-ignore: [ci-switch2]
   pull_request:
 
 jobs:
