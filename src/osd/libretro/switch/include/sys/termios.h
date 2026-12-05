@@ -78,6 +78,13 @@ struct termios {
 #define TCSAFLUSH 2
 #define TCIOFLUSH 2
 
+#ifndef TIOCGWINSZ
+#define TIOCGWINSZ 0x5413
+struct winsize {
+	unsigned short ws_row, ws_col, ws_xpixel, ws_ypixel;
+};
+#endif
+
 #ifndef TIOCMGET
 #define TIOCMGET 0x5415
 #define TIOCMBIS 0x5416

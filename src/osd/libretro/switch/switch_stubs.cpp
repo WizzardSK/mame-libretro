@@ -14,6 +14,7 @@
 #include <cstring>
 
 #include <dlfcn.h>
+#include <net/if.h>
 #include <sys/mman.h>
 #include <sys/termios.h>
 #include <sys/uio.h>
@@ -57,6 +58,10 @@ int tcsetattr(int, int, const struct termios *) { errno = ENOTTY; return -1; }
 int tcflush(int, int) { errno = ENOTTY; return -1; }
 int cfsetispeed(struct termios *, speed_t) { return 0; }
 int cfsetospeed(struct termios *, speed_t) { return 0; }
+
+// No network interfaces to name.
+unsigned int if_nametoindex(const char *) { return 0; }
+char *if_indextoname(unsigned int, char *) { errno = ENXIO; return nullptr; }
 
 ssize_t readv(int, const struct iovec *, int) { errno = ENOSYS; return -1; }
 ssize_t writev(int, const struct iovec *, int) { errno = ENOSYS; return -1; }

@@ -318,7 +318,11 @@ ifeq ($(platform),libounce)
 	PLATFLAGS += OVERRIDE_CC=$(TOOLCHAIN_PREFIX)gcc OVERRIDE_CXX=$(TOOLCHAIN_PREFIX)g++
 	PLATFLAGS += OVERRIDE_LD=$(TOOLCHAIN_PREFIX)ld OVERRIDE_AR=$(TOOLCHAIN_PREFIX)ar
 	PLATFLAGS += CROSS_BUILD=1 DONT_USE_NETWORK=1 NO_OPENGL=1
-	ARCHOPTS := $(SWITCH2_CPU) -mtp=soft -ftls-model=initial-exec -include $(CURDIR)/src/osd/libretro/switch/switch_compat.h -I$(CURDIR)/src/osd/libretro/switch/include -DSDLMAME_NO64BITIO -D__SWITCH__ -D__SWITCH2__ -I$(DEVKITPRO)/libounce/include -I$(DEVKITPRO)/portlibs/switch2/include
+	ARCHOPTS := $(SWITCH2_CPU) -mtp=soft -ftls-model=initial-exec -include $(CURDIR)/src/osd/libretro/switch/switch_compat.h -I$(CURDIR)/src/osd/libretro/switch/include -DSDLMAME_NO64BITIO -DASIO_DISABLE_SERIAL_PORT -D__SWITCH__ -D__SWITCH2__ -I$(DEVKITPRO)/libounce/include -idirafter $(DEVKITPRO)/portlibs/switch2/include
+	# switch2vars.sh puts the portlibs into CPPFLAGS as -I, which genie's
+	# makefiles place before MAME's own: their png.h and FLAC would replace
+	# MAME's. Searched after MAME's include paths they can't.
+	export CPPFLAGS := $(subst -I,-idirafter ,$(CPPFLAGS))
 	SWITCH2_SPECS := $(if $(findstring switch_shared.specs,$(LDFLAGS)),,-specs=$(DEVKITPRO)/libounce/switch_shared.specs)
 	BUILDFLAGS += LDOPTS="$(SWITCH2_SPECS) -L$(CURDIR)/libounce/stubs -Wl,-Bsymbolic"
 	BUILDFLAGS += OPTIMIZE=2
@@ -336,7 +340,7 @@ ifeq ($(platform),libnx)
 	PLATFLAGS += OVERRIDE_CC=$(TOOLCHAIN_PREFIX)gcc OVERRIDE_CXX=$(TOOLCHAIN_PREFIX)g++
 	PLATFLAGS += OVERRIDE_LD=$(TOOLCHAIN_PREFIX)ld OVERRIDE_AR=$(TOOLCHAIN_PREFIX)ar
 	PLATFLAGS += CROSS_BUILD=1 DONT_USE_NETWORK=1 NO_OPENGL=1
-	ARCHOPTS := -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE -ftls-model=local-exec -include $(CURDIR)/src/osd/libretro/switch/switch_compat.h -I$(CURDIR)/src/osd/libretro/switch/include -DSDLMAME_NO64BITIO -D__SWITCH__ -DHAVE_LIBNX -I$(DEVKITPRO)/libnx/include -I$(DEVKITPRO)/portlibs/switch/include
+	ARCHOPTS := -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE -ftls-model=local-exec -include $(CURDIR)/src/osd/libretro/switch/switch_compat.h -I$(CURDIR)/src/osd/libretro/switch/include -DSDLMAME_NO64BITIO -DASIO_DISABLE_SERIAL_PORT -D__SWITCH__ -DHAVE_LIBNX -I$(DEVKITPRO)/libnx/include -idirafter $(DEVKITPRO)/portlibs/switch/include
 	BUILDFLAGS += OPTIMIZE=2
 endif
 
