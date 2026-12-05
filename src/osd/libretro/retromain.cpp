@@ -257,6 +257,9 @@ int mmain(int argc, char *argv[])
 		osd_output::push(&retrooutput);
 
 		retro_global_osd->register_options();
+#ifdef __SWITCH2__
+		osd_printf_info("switch2 step: options registered\n");
+#endif
 
 		res = emulator_info::start_frontend(retro_global_options, *retro_global_osd, args);
 

@@ -322,12 +322,14 @@ int cli_frontend::execute(std::vector<std::string> &args)
 	// wrap the core execution in a try/catch to field all fatal errors
 	m_result = EMU_ERR_NONE;
 
+	SWITCH2_STEP("machine manager");
 #if defined(__LIBRETRO__)
 	retro_manager = mame_machine_manager::instance(m_options, m_osd);
 #else
 	mame_machine_manager *manager = mame_machine_manager::instance(m_options, m_osd);
 #endif
 
+	SWITCH2_STEP("start_execution");
 	try
 	{
 #if defined(__LIBRETRO__)
