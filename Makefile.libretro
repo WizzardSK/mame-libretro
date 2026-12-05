@@ -318,7 +318,7 @@ ifeq ($(platform),libounce)
 	PLATFLAGS += OVERRIDE_CC=$(TOOLCHAIN_PREFIX)gcc OVERRIDE_CXX=$(TOOLCHAIN_PREFIX)g++
 	PLATFLAGS += OVERRIDE_LD=$(TOOLCHAIN_PREFIX)ld OVERRIDE_AR=$(TOOLCHAIN_PREFIX)ar
 	PLATFLAGS += CROSS_BUILD=1 DONT_USE_NETWORK=1 NO_OPENGL=1
-	ARCHOPTS := $(SWITCH2_CPU) -mtp=soft -ftls-model=initial-exec -D_GNU_SOURCE -D__SWITCH__ -D__SWITCH2__ -I$(DEVKITPRO)/libounce/include -I$(DEVKITPRO)/portlibs/switch2/include
+	ARCHOPTS := $(SWITCH2_CPU) -mtp=soft -ftls-model=initial-exec -include $(CURDIR)/src/osd/libretro/switch_limits.h -D__SWITCH__ -D__SWITCH2__ -I$(DEVKITPRO)/libounce/include -I$(DEVKITPRO)/portlibs/switch2/include
 	SWITCH2_SPECS := $(if $(findstring switch_shared.specs,$(LDFLAGS)),,-specs=$(DEVKITPRO)/libounce/switch_shared.specs)
 	BUILDFLAGS += LDOPTS="$(SWITCH2_SPECS) -L$(CURDIR)/libounce/stubs -Wl,-Bsymbolic"
 	BUILDFLAGS += OPTIMIZE=2
@@ -336,7 +336,7 @@ ifeq ($(platform),libnx)
 	PLATFLAGS += OVERRIDE_CC=$(TOOLCHAIN_PREFIX)gcc OVERRIDE_CXX=$(TOOLCHAIN_PREFIX)g++
 	PLATFLAGS += OVERRIDE_LD=$(TOOLCHAIN_PREFIX)ld OVERRIDE_AR=$(TOOLCHAIN_PREFIX)ar
 	PLATFLAGS += CROSS_BUILD=1 DONT_USE_NETWORK=1 NO_OPENGL=1
-	ARCHOPTS := -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE -ftls-model=local-exec -D_GNU_SOURCE -D__SWITCH__ -DHAVE_LIBNX -I$(DEVKITPRO)/libnx/include -I$(DEVKITPRO)/portlibs/switch/include
+	ARCHOPTS := -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE -ftls-model=local-exec -include $(CURDIR)/src/osd/libretro/switch_limits.h -D__SWITCH__ -DHAVE_LIBNX -I$(DEVKITPRO)/libnx/include -I$(DEVKITPRO)/portlibs/switch/include
 	BUILDFLAGS += OPTIMIZE=2
 endif
 
