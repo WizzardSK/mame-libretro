@@ -324,7 +324,8 @@ ifeq ($(platform),libounce)
 	# MAME's. Searched after MAME's include paths they can't.
 	export CPPFLAGS := $(subst -I,-idirafter ,$(CPPFLAGS))
 	SWITCH2_SPECS := $(if $(findstring switch_shared.specs,$(LDFLAGS)),,-specs=$(DEVKITPRO)/libounce/switch_shared.specs)
-	BUILDFLAGS += LDOPTS="$(SWITCH2_SPECS) -L$(CURDIR)/libounce/stubs -Wl,-Bsymbolic"
+	# the frontend loads a core only if its DT_SONAME is the .nro's file name
+	BUILDFLAGS += LDOPTS="$(SWITCH2_SPECS) -L$(CURDIR)/libounce/stubs -Wl,-Bsymbolic -Wl,-soname,mame_libretro_libounce.nro"
 	BUILDFLAGS += OPTIMIZE=2
 endif
 
