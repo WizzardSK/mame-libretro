@@ -18,6 +18,9 @@
 #include <sys/mman.h>
 #include <sys/termios.h>
 #include <sys/uio.h>
+#include <unistd.h>
+#include <signal.h>
+#include <stdio.h>
 
 extern "C" {
 
@@ -58,6 +61,31 @@ int tcsetattr(int, int, const struct termios *) { errno = ENOTTY; return -1; }
 int tcflush(int, int) { errno = ENOTTY; return -1; }
 int cfsetispeed(struct termios *, speed_t) { return 0; }
 int cfsetospeed(struct termios *, speed_t) { return 0; }
+
+// libounce declares these but doesn't have them (libnx has them as stubs).
+#if defined(__SWITCH2__)
+long sysconf(int name)
+{
+	switch (name)
+	{
+	case _SC_NPROCESSORS_CONF:
+	case _SC_NPROCESSORS_ONLN:
+		return 3; // the cores a Switch application gets
+	case _SC_PAGESIZE:
+		return 4096;
+	default:
+		errno = EINVAL;
+		return -1;
+	}
+}
+FILE *popen(const char *, const char *) { errno = ENOSYS; return nullptr; }
+int pclose(FILE *) { errno = ECHILD; return -1; }
+int pipe(int *) { errno = ENOSYS; return -1; }
+int fchown(int, uid_t, gid_t) { errno = ENOSYS; return -1; }
+uid_t geteuid(void) { return 0; }
+int pause(void) { errno = EINTR; return -1; }
+int pthread_sigmask(int, const sigset_t *, sigset_t *) { return 0; }
+#endif
 
 // No network interfaces to name.
 unsigned int if_nametoindex(const char *) { return 0; }

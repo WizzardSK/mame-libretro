@@ -407,7 +407,8 @@ libnx_combine:
 	rm -f mame_libretro_libnx.a
 	core=$$(find . -name "*_libretro.a" ! -name mame_libretro_libnx.a | head -1); echo "core: $$core"; \
 	{ echo "CREATE mame_libretro_libnx.a"; echo "ADDLIB $$core"; \
-	  find build -name "*.a" ! -path "$$core" | sort | sed "s/^/ADDLIB /"; echo "SAVE"; echo "END"; } | $(TOOLCHAIN_PREFIX)ar -M
+	  find build libretro -name "*.a" 2>/dev/null | sort | sed "s/^/ADDLIB /"; echo "SAVE"; echo "END"; } | tee libnx_combine.mri | $(TOOLCHAIN_PREFIX)ar -M
+	grep -c ADDLIB libnx_combine.mri
 	$(TOOLCHAIN_PREFIX)ranlib mame_libretro_libnx.a
 	ls -la mame_libretro_libnx.a
 
